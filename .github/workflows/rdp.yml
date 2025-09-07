@@ -1,0 +1,26 @@
+name: Free Linux RDP Session
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 0 * * *'
+
+jobs:
+  rdp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+
+    steps:
+    - name: Setup Tmate SSH Session
+      run: |
+        sudo apt-get update -y
+        sudo apt-get install -y tmate
+        tmate -S /tmp/tmate.sock new-session -d
+        tmate -S /tmp/tmate.sock wait tmate-ready
+        echo "SSH URL:"
+        tmate -S /tmp/tmate.sock display -p '#{tmate_ssh}'
+        echo "Web URL:"
+        tmate -S /tmp/tmate.sock display -p '#{tmate_web}'
+        echo "--------------------------------------"
+        echo "Session is active for 6 hours. Use the URLs above to connect."
+        tmate -S /tmp/tmate.sock wait tmate-ready
